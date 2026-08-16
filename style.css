@@ -1,0 +1,235 @@
+function calculateResult() {
+
+    const name=document.getElementById("studentName").value.trim();
+    const errorMessage=document.getElementById("errorMessage");
+
+    errorMessage.style.display="none";
+    errorMessage.textContent="";
+
+    if (name==="") {
+        showError("Please enter the student's name.");
+        return;
+    }
+
+    const subjects= {
+        "NLP": document.getElementById("nlp"),
+            "SSP": document.getElementById("ssp"),
+            "CV & IP": document.getElementById("cvip"),
+            "IQTA": document.getElementById("iqta"),
+            "SC": document.getElementById("sc"),
+            "English": document.getElementById("english"),
+            "CV & ML Lab": document.getElementById("cvml"),
+            "AI & SP Lab": document.getElementById("aisp"),
+            "FSD-2": document.getElementById("fsd2"),
+            "Tinkering Lab": document.getElementById("tinkering")
+    }
+
+    ;
+
+    // Validate marks
+    for (const subject in subjects) {
+
+        const input=subjects[subject];
+        const value=input.value.trim();
+
+        if (value==="") {
+            showError(`Please enter marks for $ {
+                    subject
+                }
+
+                .`);
+            input.focus();
+            return;
+        }
+
+        const mark=Number(value);
+
+        if ( !Number.isInteger(mark) || mark < 0 || mark > 100) {
+            showError(`$ {
+                    subject
+                }
+
+                marks must be between 0 and 100.`);
+            input.focus();
+            return;
+        }
+    }
+
+    // Store marks
+    const marks= {}
+
+    ;
+
+    for (const subject in subjects) {
+        marks[subject]=Number(subjects[subject].value);
+    }
+
+    // Calculate total
+    const total=Object.values(marks).reduce((sum, mark)=> sum + mark,
+        0);
+
+    // Percentage out of 1000
+    const percentage=total / 10;
+
+    // Grade
+    let grade;
+
+    if (percentage >=90) {
+        grade="A+";
+    }
+
+    else if (percentage >=80) {
+        grade="A";
+    }
+
+    else if (percentage >=70) {
+        grade="B";
+    }
+
+    else if (percentage >=60) {
+        grade="C";
+    }
+
+    else if (percentage >=50) {
+        grade="D";
+    }
+
+    else {
+        grade="F";
+    }
+
+    // Pass / Fail
+    const passed=Object.values(marks).every(mark=> mark >=35);
+
+    const status=passed ? "PASS ✅" : "FAIL ❌";
+    const statusClass=passed ? "pass" : "fail";
+
+    // Separate theory and labs
+    const theorySubjects=[ "NLP",
+    "SSP",
+    "CV & IP",
+    "IQTA",
+    "SC",
+    "English"
+    ];
+
+    const labs=[ "CV & ML Lab",
+    "AI & SP Lab",
+    "FSD-2",
+    "Tinkering Lab"
+    ];
+
+    let theoryHTML="";
+    let labsHTML="";
+
+    theorySubjects.forEach(subject=> {
+            theoryHTML +=` <div class="subject" > <span>$ {
+                subject
+            }
+
+            </span> <strong>$ {
+                marks[subject]
+            }
+
+            / 100</strong> </div> `;
+        });
+
+    labs.forEach(subject=> {
+            labsHTML +=` <div class="subject" > <span>$ {
+                subject
+            }
+
+            </span> <strong>$ {
+                marks[subject]
+            }
+
+            / 100</strong> </div> `;
+        });
+
+    // Result card
+    const result=document.getElementById("result");
+
+    result.innerHTML=` <h2 class="result-title">📊 Student Result</h2><div class="student-name">$ {
+        name
+    }
+
+    </div><h3>📚 Theory Subjects</h3><div class="marks-list">$ {
+        theoryHTML
+    }
+
+    </div><h3>🧪 Labs</h3><div class="marks-list">$ {
+        labsHTML
+    }
+
+    </div><div class="summary"><div class="summary-box"><span>Total Marks</span><strong>$ {
+        total
+    }
+
+    / 1000</strong></div><div class="summary-box"><span>Percentage</span><strong>$ {
+        percentage.toFixed(2)
+    }
+
+    %</strong></div></div><div class="grade"><p>Overall Grade</p><strong>$ {
+        grade
+    }
+
+    </strong></div><div class="status ${statusClass}">Status: $ {
+        status
+    }
+
+    </div>`;
+
+    result.style.display="block";
+}
+
+function showError(message) {
+
+    const errorMessage=document.getElementById("errorMessage");
+
+    errorMessage.textContent="⚠️ "+message;
+    errorMessage.style.display="block";
+}
+
+function resetForm() {
+
+    document.getElementById("studentName").value="";
+
+    const inputIds=[ "nlp",
+    "ssp",
+    "cvip",
+    "iqta",
+    "sc",
+    "english",
+    "cvml",
+    "aisp",
+    "fsd2",
+    "tinkering"
+    ];
+
+    inputIds.forEach(id=> {
+            document.getElementById(id).value="";
+        });
+
+    document.getElementById("errorMessage").style.display="none";
+
+    const result=document.getElementById("result");
+
+    result.style.display="none";
+    result.innerHTML="";
+}
+
+.result-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.result-actions button {
+    margin-top: 0;
+}
+
+@media (max-width: 500px) {
+    .result-actions {
+        flex-direction: column;
+    }
+}
